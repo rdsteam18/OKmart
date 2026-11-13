@@ -235,7 +235,11 @@
     const convenienceFee = settings.convenienceFee || 0;
     const refDisc = (typeof window.okmartReferralDiscount === 'function') ? window.okmartReferralDiscount() : { amount: 0, type: null, code: null, docId: null };
     const refCapped = Math.min(refDisc.amount || 0, subtotal + deliveryCharge + handlingFee + convenienceFee);
-    const walletBase = subtotal + deliveryCharge + handlingFee + convenienceFee - refCapped;
+    // GST (2026-11-13): same formula as cart (common.js calculateOrderTotals)
+    // — GST on the amount after referral discount; 0 today (gstRate is 0).
+    const gstRate = Number(settings.gstRate || 0);
+    const taxAmount = gstRate > 0 ? Math.round(((subtotal - refCapped) * gstRate) / 100) : 0;
+    const walletBase = subtotal + deliveryCharge + handlingFee + convenienceFee - refCapped + taxAmount;
     walletCapped = (walletUse && walletBalance > 0) ? Math.min(walletBalance, walletBase) : 0;
     const total = walletBase - walletCapped;
     
@@ -250,6 +254,19 @@
     if (summaryConvenienceRow) summaryConvenienceRow.style.display = convenienceFee > 0 ? 'flex' : 'none';
     if (summaryConvenience) summaryConvenience.textContent = `₹${convenienceFee}`;
     summaryTotal.textContent = `₹${total}`;
+    
+    // Dynamic delivery-option labels (2026-11-13): show the actual charge
+    // per option — FREE at/above the threshold, else base / 0.75x base.
+    const quickPriceEl = document.getElementById('quickPrice');
+    const schedPriceEl = document.getElementById('scheduledPrice');
+    if (quickPriceEl) quickPriceEl.textContent = deliveryCalc.deliveryCharge === 0 ? 'FREE' : '₹' + deliveryCalc.deliveryCharge;
+    if (schedPriceEl) schedPriceEl.textContent = deliveryCalc.deliveryCharge === 0 ? 'FREE' : '₹' + Math.round(deliveryCalc.deliveryCharge * 0.75);
+    const summaryGstRow = document.getElementById('summaryGstRow');
+    const summaryGst = document.getElementById('summaryGst');
+    const summaryGstLabel = document.getElementById('summaryGstLabel');
+    if (summaryGstRow) summaryGstRow.style.display = taxAmount > 0 ? 'flex' : 'none';
+    if (summaryGst) summaryGst.textContent = '₹' + taxAmount;
+    if (summaryGstLabel) summaryGstLabel.textContent = 'GST' + (gstRate > 0 ? ' (' + gstRate + '%)' : '');
     if (summaryReferralRow) {
       if (refCapped > 0) {
         summaryReferralRow.style.display = 'flex';
@@ -375,8 +392,7 @@ ${itemsList}
 
 💰 *Subtotal:* ₹${orderData.subtotal}
 🚚 *Delivery:* ₹${orderData.deliveryCharge}
-
-💵 *Total:* ₹${orderData.total}
+${orderData.gstAmount ? '🧾 *GST:* ₹' + orderData.gstAmount + '\n' : ''}💵 *Total:* ₹${orderData.total}
 💳 *Payment:* ${paymentMethodText}
 
 ✅ Please confirm this order.
@@ -480,7 +496,10 @@ ${itemsList}
     const convenienceFee = settings.convenienceFee || 0;
     const refDisc = (typeof window.okmartReferralDiscount === 'function') ? window.okmartReferralDiscount() : { amount: 0, type: null, code: null, docId: null };
     const refCapped = Math.min(refDisc.amount || 0, subtotal + deliveryCharge + handlingFee + convenienceFee);
-    const walletBase = subtotal + deliveryCharge + handlingFee + convenienceFee - refCapped;
+    // GST — same formula as cart (see renderOrderSummary above)
+    const gstRate = Number(settings.gstRate || 0);
+    const taxAmount = gstRate > 0 ? Math.round(((subtotal - refCapped) * gstRate) / 100) : 0;
+    const walletBase = subtotal + deliveryCharge + handlingFee + convenienceFee - refCapped + taxAmount;
     walletCapped = (walletUse && walletBalance > 0) ? Math.min(walletBalance, walletBase) : 0;
     const total = walletBase - walletCapped;
     
@@ -514,6 +533,8 @@ ${itemsList}
       })),
       subtotal: subtotal,
       deliveryCharge: deliveryCharge,
+      gstAmount: taxAmount,
+      gstRate: gstRate,
       total: total,
       referralDiscount: refCapped,
       referralCode: refDisc.code || null,

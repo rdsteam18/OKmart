@@ -215,6 +215,9 @@
       day('2026-11-09', 'Diwali • Aakhri Mauka', 'Diwali offers jaari hain ✨',
         'Mehman-nawazi abhi baaki hai — sweets aur snacks abhi bhi 15 minute me.',
         'Festive offers — aaj aakhri din', ['#7c2d12', '#fbbf24'], '#fde68a', 'diyas', null, '/assets/diwali-bg.gif'),
+      day('2026-11-10', 'Govardhan Puja • Gujarati New Year', '🪔 Govardhan Puja aur Saal Mubarak!',
+        'Annakut aur Bestu Varas — naye saal ki mithaas aur shagun, 15 minute me ghar tak.',
+        'Festive sweets & munchies par best prices', ['#7c2d12', '#f59e0b'], '#fbbf24', 'diyas', null, '/assets/diwali-bg.gif'),
       day('2026-11-11', 'Bhai Dooj', 'Bhai Dooj ki mithaas 🍬',
         'Bhai-behen ke pyaar ka din — meetha aur gifts, 15 minute me.',
         'Sweets & gifts par deals', ['#831843', '#f472b6'], '#fbcfe8', 'sparkles', null, '/assets/diwali-bg.gif')

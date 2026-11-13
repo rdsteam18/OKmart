@@ -71,7 +71,7 @@
                     <strong>Quick Delivery</strong>
                     <small>10-15 minutes</small>
                   </div>
-                  <span class="option-price">₹30</span>
+                  <span class="option-price" id="quickPrice">₹30</span>
                 </div>
               </label>
               
@@ -83,7 +83,7 @@
                     <strong>Scheduled Delivery</strong>
                     <small id="scheduledSmall">Choose time slot</small>
                   </div>
-                  <span class="option-price">₹20</span>
+                  <span class="option-price" id="scheduledPrice">₹23</span>
                 </div>
               </label>
             </div>
@@ -163,6 +163,10 @@
             <div class="summary-row" id="summaryConvenienceRow" style="display:none;">
               <span>Convenience Fee</span>
               <span id="summaryConvenience">₹0</span>
+            </div>
+            <div class="summary-row" id="summaryGstRow" style="display:none;">
+              <span id="summaryGstLabel">GST</span>
+              <span id="summaryGst">₹0</span>
             </div>
             <div class="summary-row" id="summaryReferralRow" style="display:none;color:#006d37;">
               <span id="summaryReferralLabel">Referral discount</span>
