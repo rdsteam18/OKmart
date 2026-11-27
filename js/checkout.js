@@ -388,8 +388,16 @@
     if (qrEl && typeof QRCode !== 'undefined') {
       qrEl.innerHTML = '';
       new QRCode(qrEl, { text: buildUpiPayLink(orderTotal), width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+      // qrcodejs paints the canvas synchronously but its <img> copy is
+      // made ASYNC (data-URI support test first) - on some phones that
+      // step never finishes, so the QR stayed blank. Copy the canvas
+      // into the <img> ourselves, right now; if the copy fails, leave
+      // the canvas visible so the QR is never blank.
       const c = qrEl.querySelector('canvas');
-      if (c) c.style.display = 'none';
+      const qimg = qrEl.querySelector('img');
+      try {
+        if (c && qimg) { qimg.src = c.toDataURL('image/png'); qimg.style.display = 'block'; c.style.display = 'none'; }
+      } catch (e) { if (c) c.style.display = ''; if (qimg) qimg.style.display = 'none'; }
     }
   }
 
