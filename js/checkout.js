@@ -34,6 +34,7 @@
   let userAddress = null;
   let currentDeliveryType = 'quick';
   let currentPaymentMethod = 'cod';
+  let orderTotal = 0; // live bill total, for the dynamic UPI QR
   let deliveryCharge = window.BASE_DELIVERY_CHARGE || 39;
   let walletBalance = 0;
   let walletUse = false;
@@ -242,6 +243,7 @@
     const walletBase = subtotal + deliveryCharge + handlingFee + convenienceFee - refCapped + taxAmount;
     walletCapped = (walletUse && walletBalance > 0) ? Math.min(walletBalance, walletBase) : 0;
     const total = walletBase - walletCapped;
+    orderTotal = total;
     
     summarySubtotal.textContent = `₹${subtotal}`;
     summaryDelivery.textContent = deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge}`;
@@ -300,6 +302,7 @@
     } else {
       progressLabel.innerHTML = `Add ₹${remaining} more for FREE delivery 🎁`;
     }
+    updateUpiQr();
   }
 
   // ========== Update Delivery Charge ==========
@@ -354,6 +357,39 @@
     const selected = document.querySelector('input[name="paymentMethod"]:checked');
     if (selected) {
       currentPaymentMethod = selected.value;
+    }
+    updateUpiQr();
+  }
+
+  // ========== Dynamic UPI QR (Online Payment) ==========
+  // UPI ID verified 2026-11-27 from the QR Devdhar sent:
+  // upi://pay?pa=8530986425@upi&pn=RAJPUT%20JULIBEN%20RAKSHSINGH
+  // NO static QR on OKmart - the QR always carries the live bill total,
+  // so scanning it opens the UPI app with the exact amount pre-filled.
+  const OKMART_UPI_ID = '8530986425@upi';
+  function buildUpiPayLink(amount) {
+    const am = Math.round(Number(amount) || 0);
+    let q = 'pa=' + encodeURIComponent(OKMART_UPI_ID) + '&pn=' + encodeURIComponent('OKmart') + '&cu=INR';
+    if (am > 0) q += '&am=' + am;
+    q += '&tn=' + encodeURIComponent('OKmart order');
+    return 'upi://pay?' + q;
+  }
+  function updateUpiQr() {
+    const box = document.getElementById('upiQrBox');
+    if (!box) return;
+    const show = currentPaymentMethod === 'online' && orderTotal > 0;
+    box.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    const amtEl = document.getElementById('upiQrAmount');
+    if (amtEl) amtEl.textContent = '\u20B9' + orderTotal + ' \u2014 scan karke payment karein';
+    const payBtn = document.getElementById('upiPayBtn');
+    if (payBtn) payBtn.href = buildUpiPayLink(orderTotal);
+    const qrEl = document.getElementById('upiQrCode');
+    if (qrEl && typeof QRCode !== 'undefined') {
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, { text: buildUpiPayLink(orderTotal), width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+      const c = qrEl.querySelector('canvas');
+      if (c) c.style.display = 'none';
     }
   }
 

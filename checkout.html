@@ -23,6 +23,8 @@
   <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <!-- qrcodejs: dynamic-amount UPI QR at checkout (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <div class="checkout-page">
@@ -124,6 +126,15 @@
                   </div>
                 </div>
               </label>
+            </div>
+            <!-- Dynamic UPI QR — Online Payment pe bill total wala QR dikhta hai.
+                 Static QR yahan kabhi nahi: QR hamesha live total se banta hai. -->
+            <div class="upi-qr-box" id="upiQrBox" style="display:none">
+              <div class="upi-qr-title">📱 UPI se payment karein</div>
+              <div class="upi-qr-code" id="upiQrCode"></div>
+              <div class="upi-qr-amount" id="upiQrAmount"></div>
+              <a class="upi-pay-btn" id="upiPayBtn" href="#">UPI app me kholein</a>
+              <div class="upi-qr-note">QR scan karein ya button se UPI app kholein — amount khud bhara aayega. Payment ke baad Place Order dabayein.</div>
             </div>
           </div>
 

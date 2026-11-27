@@ -500,3 +500,14 @@
   }
 }
 
+
+/* ========== Dynamic UPI QR (Online Payment) ========== */
+/* QR hamesha live bill total se banta hai — yahan kabhi static QR nahi. */
+.upi-qr-box { margin-top: 14px; padding: 16px; border: 2px dashed #006d37; border-radius: 12px; background: #f4faf6; text-align: center; }
+.upi-qr-title { font-weight: 800; font-size: 1rem; margin-bottom: 10px; color: #111827; }
+.upi-qr-code { display: flex; justify-content: center; min-height: 180px; }
+.upi-qr-code img, .upi-qr-code canvas { width: 180px !important; height: 180px !important; }
+.upi-qr-amount { font-weight: 800; font-size: 1.1rem; margin: 10px 0 8px; color: #111827; }
+.upi-pay-btn { display: inline-block; background: #006d37; color: #fff; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 8px; margin-bottom: 8px; }
+.upi-pay-btn:active { background: #004d29; }
+.upi-qr-note { font-size: 0.85rem; color: #6b7280; line-height: 1.5; }
