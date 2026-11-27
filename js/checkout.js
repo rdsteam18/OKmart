@@ -369,7 +369,10 @@
   const OKMART_UPI_ID = '8530986425@upi';
   function buildUpiPayLink(amount) {
     const am = Math.round(Number(amount) || 0);
-    let q = 'pa=' + encodeURIComponent(OKMART_UPI_ID) + '&pn=' + encodeURIComponent('OKmart') + '&cu=INR';
+    // pa carries the VPA with a RAW '@' (no encodeURIComponent): '%40'
+    // works in FamPay but BHIM UPI shows '8530986425%40upi' literally
+    // and cannot pay. NPCI spec uses pa=<vpa> with '@' unencoded.
+    let q = 'pa=' + OKMART_UPI_ID + '&pn=' + encodeURIComponent('OKmart') + '&cu=INR';
     if (am > 0) q += '&am=' + am;
     q += '&tn=' + encodeURIComponent('OKmart order');
     return 'upi://pay?' + q;
