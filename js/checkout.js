@@ -373,7 +373,10 @@
     // works in FamPay but BHIM UPI shows '8530986425%40upi' literally
     // and cannot pay. NPCI spec uses pa=<vpa> with '@' unencoded.
     let q = 'pa=' + OKMART_UPI_ID + '&pn=' + encodeURIComponent('OKmart') + '&cu=INR';
-    if (am > 0) q += '&am=' + am;
+    // NPCI spec: am MUST be two-decimal ('20.00', not '20'). BHIM and Jar
+    // reject the whole intent as 'Invalid UPI ID' on a bare integer
+    // (verified 2026-12-03 on the Khata QR - same bug here).
+    if (am > 0) q += '&am=' + am.toFixed(2);
     q += '&tn=' + encodeURIComponent('OKmart order');
     return 'upi://pay?' + q;
   }
